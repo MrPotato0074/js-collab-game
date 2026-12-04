@@ -1,31 +1,67 @@
 // WSPOLNY KONTRAKT: nazwy zmiennych i funkcji uzgadnia caly zespol.
-const MAKS_ENERGIA = 10;
-let pokoj = 1;
-let energia = MAKS_ENERGIA;
-let karta = false;
-let bezpiecznik = false;
-let zasilanie = false;
-let koniec = false;
-let wygrana = false;
+type Ruch = "prawo" | "lewo";
+type Akcja = "karta" | "bezpiecznik" | "napraw" | "wyjdz";
 
-function wypisz(komunikat) {
-  const komunikaty = document.getElementById("komunikaty");
+type Elementy = {
+  komunikaty: HTMLDivElement;
+  pokoj: HTMLHeadingElement;
+  energia: HTMLParagraphElement;
+  przedmioty: HTMLParagraphElement;
+  zasilanie: HTMLParagraphElement;
+  lewo: HTMLButtonElement;
+  prawo: HTMLButtonElement;
+  karta: HTMLButtonElement;
+  bezpiecznik: HTMLButtonElement;
+  napraw: HTMLButtonElement;
+  wyjdz: HTMLButtonElement;
+  status: HTMLButtonElement;
+  mapa: HTMLButtonElement;
+  pomoc: HTMLButtonElement;
+  start: HTMLButtonElement;
+};
+
+const MAKS_ENERGIA: number = 10;
+let pokoj: number = 1;
+let energia: number = MAKS_ENERGIA;
+let karta: boolean = false;
+let bezpiecznik: boolean = false;
+let zasilanie: boolean = false;
+let koniec: boolean = false;
+let wygrana: boolean = false;
+
+// function element<T extends HTMLElement>(id: string): T {
+//   const znalezionyElement = document.getElementById(id) as T | null;
+//   if (!znalezionyElement) {
+//     throw new Error(`Brakuje elementu HTML o id "${id}".`);
+//   }
+//   return znalezionyElement;
+// }
+
+function element<T extends keyof Elementy>(id: T): Elementy[T] {
+  const znalezionyElement = document.getElementById(id);
+  if (!znalezionyElement) {
+    throw new Error(`Brakuje elementu HTML o id "${id}".`);
+  }
+  return znalezionyElement as Elementy[T];
+}
+
+function wypisz(komunikat: string): void {
+  const komunikaty = element("komunikaty");
 
   const p = document.createElement("p");
   p.textContent = komunikat;
   komunikaty.appendChild(p);
 }
 
-function czyszczenie() {
-  document.getElementById("komunikaty").textContent = "";
+function czyszczenie(): void {
+  element("komunikaty").textContent = "";
 }
 
-function zmienDom() {
-  document.getElementById("pokoj").textContent = nazwaPokoju(pokoj);
-  document.getElementById("energia").textContent =
-    `Energia ${energia}/${MAKS_ENERGIA}`;
+function zmienDom(): void {
+  element("pokoj").textContent = nazwaPokoju(pokoj);
+  element("energia").textContent = `Energia ${energia}/${MAKS_ENERGIA}`;
 
-  let przedmioty = [];
+  let przedmioty: string[] = [];
 
   if (karta) {
     przedmioty.push("karta");
@@ -34,13 +70,15 @@ function zmienDom() {
     przedmioty.push("bezpiecznik");
   }
 
-  document.getElementById("przedmioty").textContent = przedmioty.length
+  element("przedmioty").textContent = przedmioty.length
     ? `Dostepne przedmioty: ${przedmioty.join(",")}`
     : `Brak`;
+  element("zasilanie").textContent =
+    `Zasilanie: ${zasilanie ? "Wlaczone" : "Wylaczone"}`;
 }
 
 // SEKCJA 0 — GOTOWY SILNIK NAUCZYCIELA
-function start() {
+function start(): void {
   pokoj = 1;
   energia = MAKS_ENERGIA;
   karta = false;
@@ -56,7 +94,7 @@ function start() {
   rozejrzyj();
 }
 
-function zakonczTure() {
+function zakonczTure(): void {
   energia = energia - 1;
   wypisz("Pozostala energia: " + energia);
   if (wygrana) {
@@ -69,7 +107,7 @@ function zakonczTure() {
 }
 
 // SEKCJA A — INFORMACJE I MAPA
-function nazwaPokoju(numer) {
+function nazwaPokoju(numer: number): string {
   // TODO A1: switch; zwroc nazwe pokoju jako tekst.
   switch (numer) {
     case 1: {
@@ -94,7 +132,8 @@ function nazwaPokoju(numer) {
     }
   }
 }
-function pomoc() {
+
+function pomoc(): void {
   wypisz(
     'Dostepne: start(), pomoc(), status(), mapa(), rozejrzyj(), idz("prawo"), idz("lewo"), akcja("karta"), akcja("bezpiecznik"), akcja("napraw"), akcja("wyjdz")',
   );
@@ -104,23 +143,27 @@ function pomoc() {
   wypisz("Gdy energia wyniesie zero, UMIERASZ");
   // TODO A5: dopisz pozostale kierunki i akcje oraz zasade kosztu.
 }
-function status() {
+function pokazStatus(): void {
   // TODO A3: wypisz pokoj, energie, przedmioty, zasilanie i stan gry.
-  wypisz(`Pokoj: ${pokoj}`);
-  wypisz(`Energia: ${energia} z 10`);
-  if (karta && bezpiecznik) {
-    wypisz(`Przedmiot/y: Karta i Bezpiecznik`);
-  } else if (karta && !bezpiecznik) {
-    wypisz(`Przedmiot/y: Karta`);
-  } else if (!karta && bezpiecznik) {
-    wypisz(`Przedmiot/y: Bezpiecznik`);
-  } else {
-    wypisz(`Przedmiot/y: Brak`);
+  let przedmioty: string[] = [];
+
+  if (karta) {
+    przedmioty.push("karta");
   }
+  if (bezpiecznik) {
+    przedmioty.push("bezpiecznik");
+  }
+  wypisz(`Pokoj: ${nazwaPokoju(pokoj)}`);
+  wypisz(`Energia: ${energia}/${MAKS_ENERGIA} `);
+  wypisz(
+    przedmioty.length
+      ? `Dostepne przedmioty: ${przedmioty.join(",")}`
+      : `Brak przedmiotow`,
+  );
   wypisz("Zasilanie: " + (zasilanie ? "Włączone" : "Wyłączone"));
   wypisz("Karta: " + (karta ? "Posiadzasz" : "Brak"));
 }
-function mapa() {
+function mapa(): void {
   // TODO A2: petla for od 1 do 4; nazwa i znacznik aktualnego pokoju.
   for (let i = 1; i <= 4; i++) {
     if (i == pokoj) {
@@ -130,7 +173,7 @@ function mapa() {
     }
   }
 }
-function rozejrzyj() {
+function rozejrzyj(): void {
   // TODO A4: switch(pokoj); opis zgodny ze stanem przedmiotow.
   switch (pokoj) {
     case 1: {
@@ -168,7 +211,7 @@ function rozejrzyj() {
 }
 
 // SEKCJA B — RUCH
-function idz(kierunek) {
+function idz(kierunek: Ruch): void {
   // TODO B1: zablokuj ruch po koncu gry.
   if (koniec) {
     wypisz("Gra zakonczona");
@@ -201,7 +244,7 @@ function idz(kierunek) {
 }
 
 // SEKCJA C — PRZEDMIOTY I WYGRANA
-function akcja(co) {
+function akcja(co: Akcja): void {
   // TODO C1: zablokuj akcje po koncu gry.
   if (koniec) {
     wypisz("Gra zakonczona");
@@ -259,47 +302,48 @@ function akcja(co) {
   }
   // TODO C3: przy odrzuceniu return; przy sukcesie break.
   // TODO C3: po switch jedno zakonczTure().
+  zmienDom();
   zakonczTure();
   // TODO C4: wygrana i koniec ustawione przed rozliczeniem tury!
 }
 
-document.getElementById("lewo").addEventListener("click", () => {
+element("lewo").addEventListener("click", () => {
   idz("lewo");
 });
 
-document.getElementById("prawo").addEventListener("click", () => {
+element("prawo").addEventListener("click", () => {
   idz("prawo");
 });
 
-document.getElementById("karta").addEventListener("click", () => {
+element("karta").addEventListener("click", () => {
   akcja("karta");
 });
 
-document.getElementById("bezpiecznik").addEventListener("click", () => {
+element("bezpiecznik").addEventListener("click", () => {
   akcja("bezpiecznik");
 });
 
-document.getElementById("napraw").addEventListener("click", () => {
+element("napraw").addEventListener("click", () => {
   akcja("napraw");
 });
 
-document.getElementById("wyjdz").addEventListener("click", () => {
+element("wyjdz").addEventListener("click", () => {
   akcja("wyjdz");
 });
 
-document.getElementById("status").addEventListener("click", () => {
-  status();
+element("status").addEventListener("click", () => {
+  pokazStatus();
 });
 
-document.getElementById("mapa").addEventListener("click", () => {
+element("mapa").addEventListener("click", () => {
   mapa();
 });
 
-document.getElementById("pomoc").addEventListener("click", () => {
+element("pomoc").addEventListener("click", () => {
   pomoc();
 });
 
-document.getElementById("start").addEventListener("click", () => {
+element("start").addEventListener("click", () => {
   start();
 });
 
